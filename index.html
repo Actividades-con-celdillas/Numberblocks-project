@@ -1,0 +1,381 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f4f4">
+  <title>Laboratorio Numberblocks</title>
+  <style>
+    :root {
+      --line: #555;
+      --gap: 1px;
+      --red: #e53935;
+      --orange: #fb8c00;
+      --yellow: #fdd835;
+      --green: #43a047;
+      --blue: #1e88e5;
+      --indigo: #3949ab;
+      --magenta: #e000a8;
+      --grey: #888888;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 10px 24px;
+      background: #f4f4f4;
+      color: #202124;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main { width: 100%; max-width: 680px; margin: 0 auto; }
+    h1 { margin: 0 0 5px; font-size: clamp(1.35rem, 5vw, 1.9rem); }
+    .subtitle { margin: 0 0 14px; color: #555; line-height: 1.4; }
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 9px;
+      margin: 10px 0 12px;
+    }
+    button.action {
+      border: 1px solid #999;
+      border-radius: 9px;
+      background: white;
+      color: #222;
+      padding: 9px 15px;
+      font: inherit;
+      font-weight: 650;
+      touch-action: manipulation;
+    }
+    #grid {
+      width: min(96vw, 610px);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      grid-template-rows: repeat(15, minmax(0, 1fr));
+      gap: 0;
+      border: 2px solid var(--line);
+      background: var(--line);
+      touch-action: manipulation;
+    }
+    .cell {
+      display: block;
+      min-width: 0;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      background: #fff;
+      appearance: none;
+      -webkit-appearance: none;
+      touch-action: manipulation;
+    }
+    .cell.ten-cell {
+      box-shadow: inset 0 0 0 2px #777;
+    }
+    .cell:focus-visible {
+      outline: 2px solid #111;
+      outline-offset: -3px;
+      position: relative;
+      z-index: 1;
+    }
+    .status {
+      min-height: 1.5em;
+      margin: 10px 0 5px;
+      text-align: center;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .sumand {
+      display: inline-block;
+      padding: 0 1px;
+      -webkit-text-stroke: .35px #555;
+      text-shadow: 0 0 1px #555;
+    }
+    .operator { color: #202124; }
+    .sum-total { color: #202124; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px 12px;
+      margin: 12px auto 16px;
+      max-width: 610px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: .86rem; }
+    .swatch {
+      width: 15px; height: 15px; flex: 0 0 15px;
+      border: 1px solid #666; border-radius: 3px;
+    }
+    .rainbow { background: linear-gradient(90deg, #e53935, #ff9800, #ffeb3b, #43a047, #1e88e5, #3949ab, #8e24aa); }
+    .notes {
+      max-width: 610px;
+      margin: 0 auto;
+      padding: 11px 13px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      background: #fff;
+      font-size: .91rem;
+      line-height: 1.45;
+    }
+    .notes p { margin: 4px 0; }
+    @media (max-width: 380px) {
+      body { padding-left: 5px; padding-right: 5px; }
+      #grid { width: 98vw; }
+      .legend-item { font-size: .8rem; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Laboratorio Numberblocks</h1>
+  <p class="subtitle">Toca una celdilla para activarla. Tócala otra vez para borrarla.</p>
+
+  <div class="actions">
+    <button class="action" id="clear" type="button">Borrar todo</button>
+  </div>
+
+  <div id="grid" role="group" aria-label="Gradilla de 15 filas por 15 columnas"></div>
+
+  <div class="status" id="status" aria-live="polite">0 celdillas · 0 grupos</div>
+
+  <div class="legend" aria-label="Colores Numberblocks">
+    <span class="legend-item"><i class="swatch" style="background:#e53935"></i>1 rojo</span>
+    <span class="legend-item"><i class="swatch" style="background:#fb8c00"></i>2 naranja</span>
+    <span class="legend-item"><i class="swatch" style="background:#fdd835"></i>3 amarillo</span>
+    <span class="legend-item"><i class="swatch" style="background:#43a047"></i>4 verde</span>
+    <span class="legend-item"><i class="swatch" style="background:#1e88e5"></i>5 azul</span>
+    <span class="legend-item"><i class="swatch" style="background:#3949ab"></i>6 índigo</span>
+    <span class="legend-item"><i class="swatch rainbow"></i>7 arcoíris</span>
+    <span class="legend-item"><i class="swatch" style="background:#e000a8"></i>8 magenta</span>
+    <span class="legend-item"><i class="swatch" style="background:#888"></i>9 gris</span>
+    <span class="legend-item"><i class="swatch" style="background:#fff"></i>10 blanco</span>
+  </div>
+
+  <section class="notes">
+    <p><strong>Unión:</strong> solo conectan las celdillas que comparten un lado. Las diagonales no cuentan.</p>
+    <p><strong>Más de 10:</strong> las decenas toman el color de su héroe equivalente y las unidades el suyo. Por ejemplo, 34 = 30 amarillas + 4 verdes.</p>
+    <p><strong>El 7:</strong> sus siete celdillas muestran los colores del arcoíris, en orden.</p>
+    <p><strong>El 70:</strong> tiene diez celdillas de cada uno de los siete colores del arcoíris.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const SIDE = 15;
+  const grid = document.getElementById("grid");
+  const status = document.getElementById("status");
+  const active = new Set();
+  const buttons = [];
+
+  const colors = {
+    1: "#e53935",
+    2: "#fb8c00",
+    3: "#fdd835",
+    4: "#43a047",
+    5: "#1e88e5",
+    6: "#3949ab",
+    8: "#e000a8",
+    9: "#888888",
+    10: "#ffffff"
+  };
+
+  const rainbow = [
+    "#e53935", "#ff9800", "#ffeb3b", "#43a047",
+    "#1e88e5", "#3949ab", "#8e24aa"
+  ];
+
+  const indexOf = (row, col) => row * SIDE + col;
+
+  // Construye las 225 celdillas de la gradilla.
+  for (let row = 0; row < SIDE; row++) {
+    for (let col = 0; col < SIDE; col++) {
+      const index = indexOf(row, col);
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "cell";
+      cell.setAttribute("aria-label", `Fila ${row + 1}, columna ${col + 1}, vacía`);
+      cell.addEventListener("click", () => {
+        if (active.has(index)) active.delete(index);
+        else active.add(index);
+        redraw();
+      });
+      grid.appendChild(cell);
+      buttons[index] = cell;
+    }
+  }
+
+  // Encuentra grupos usando únicamente vecinos horizontales y verticales.
+  function findGroups() {
+    const pending = new Set(active);
+    const groups = [];
+
+    while (pending.size > 0) {
+      const start = pending.values().next().value;
+      pending.delete(start);
+      const queue = [start];
+      const group = [];
+
+      for (let q = 0; q < queue.length; q++) {
+        const current = queue[q];
+        const row = Math.floor(current / SIDE);
+        const col = current % SIDE;
+        group.push(current);
+
+        const neighbors = [];
+        if (row > 0) neighbors.push(current - SIDE);
+        if (row < SIDE - 1) neighbors.push(current + SIDE);
+        if (col > 0) neighbors.push(current - 1);
+        if (col < SIDE - 1) neighbors.push(current + 1);
+
+        for (const neighbor of neighbors) {
+          if (pending.has(neighbor)) {
+            pending.delete(neighbor);
+            queue.push(neighbor);
+          }
+        }
+      }
+
+      // Orden estable para que el arcoíris tenga una distribución predecible.
+      group.sort((a, b) => a - b);
+      groups.push(group);
+    }
+    return groups;
+  }
+
+  // Color de cada posición dentro del grupo.
+  function colorAt(groupSize, position) {
+    // El 10 sigue siendo blanco.
+    if (groupSize === 10) return "#ffffff";
+
+    // Héroes con cero del 20 al 90.
+    if (groupSize >= 20 && groupSize <= 90 && groupSize % 10 === 0) {
+      if (groupSize === 70) {
+        return rainbow[Math.floor(position / 10)];
+      }
+      return colors[groupSize / 10] || "#ffffff";
+    }
+
+    // El 100 es rojo.
+    if (groupSize === 100) return colors[1];
+
+    const tens = Math.floor(groupSize / 10);
+    const units = groupSize % 10;
+
+    // Las decenas toman el color de su héroe equivalente.
+    let tensColor = "#ffffff";
+
+    if (tens >= 2 && tens <= 9) {
+      tensColor = colors[tens] || "#ffffff";
+    }
+
+    // Para números entre 71 y 79, las 70 primeras celdillas
+    // mantienen el arcoíris del héroe 70.
+    if (tens === 7 && position < 70) {
+      return rainbow[Math.floor(position / 10)];
+    }
+
+    if (position < tens * 10) return tensColor;
+    if (units === 0) return tensColor;
+
+    const positionInUnits = position - tens * 10;
+
+    if (units === 7) {
+      return rainbow[positionInUnits % rainbow.length];
+    }
+
+    return colors[units] || "#ffffff";
+  }
+
+  function redraw() {
+    for (let i = 0; i < buttons.length; i++) {
+      buttons[i].style.backgroundColor = "#ffffff";
+      buttons[i].classList.remove("ten-cell");
+      const row = Math.floor(i / SIDE);
+      const col = i % SIDE;
+      buttons[i].setAttribute("aria-label", `Fila ${row + 1}, columna ${col + 1}, vacía`);
+    }
+
+    const groups = findGroups();
+
+    for (const group of groups) {
+      const size = group.length;
+      group.forEach((index, position) => {
+        const cellColor = colorAt(size, position);
+        buttons[index].style.backgroundColor = cellColor;
+
+        if (cellColor === "#ffffff") {
+          buttons[index].classList.add("ten-cell");
+        }
+
+        const row = Math.floor(index / SIDE);
+        const col = index % SIDE;
+
+        buttons[index].setAttribute(
+          "aria-label",
+          `Fila ${row + 1}, columna ${col + 1}, grupo de ${size} celdillas`
+        );
+      });
+    }
+
+    const total = active.size;
+
+    // Colores de los sumandos.
+    const sumColor = size => {
+      if (size === 10) return "#ffffff";
+
+      if (size >= 20 && size <= 90 && size % 10 === 0) {
+        if (size === 70) return "#ffffff";
+        return colors[size / 10] || "#ffffff";
+      }
+
+      if (size === 100) return colors[1];
+
+      if (size >= 11) {
+        const tens = Math.floor(size / 10);
+        return tens === 1 ? "#ffffff" : (colors[tens] || "#ffffff");
+      }
+
+      // El 7 pasa a violeta claro.
+      if (size === 7) return "#9b59b6";
+
+      return colors[size] || "#202124";
+    };
+
+    const summands = groups
+      .map(group => group.length)
+      .sort((a, b) => a - b);
+
+    if (summands.length === 0) {
+      status.textContent = "0";
+      status.setAttribute("aria-label", "Suma total: 0");
+    } else {
+      status.innerHTML =
+        summands.map(size =>
+          `<span class="sumand" style="color:${sumColor(size)}">${size}</span>`
+        ).join('<span class="operator"> + </span>') +
+        '<span class="operator"> = </span>' +
+        `<span class="sum-total">${total}</span>`;
+
+      status.setAttribute(
+        "aria-label",
+        `${summands.join(" más ")} igual a ${total}`
+      );
+    }
+  }
+
+  document.getElementById("clear").addEventListener("click", () => {
+    active.clear();
+    redraw();
+  });
+
+  redraw();
+})();
+</script>
+</body>
+</html>
