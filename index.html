@@ -1,18 +1,16 @@
-
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f4f4">
- <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Laboratorio Numberblocks</title>
   <style>
     :root {
       --line: #555;
-      --gap: 1px;
       --red: #e53935;
       --orange: #fb8c00;
       --yellow: #fdd835;
@@ -21,34 +19,58 @@
       --indigo: #3949ab;
       --magenta: #e000a8;
       --grey: #888888;
+      --rainbow: linear-gradient(90deg, #e53935, #ff9800, #ffeb3b, #43a047, #1e88e5, #3949ab, #8e24aa);
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 16px 10px 24px;
+      padding: max(12px, env(safe-area-inset-top)) 10px max(18px, env(safe-area-inset-bottom));
       background: #f4f4f4;
       color: #202124;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-    main { width: 100%; max-width: 680px; margin: 0 auto; }
-    h1 { margin: 0 0 5px; font-size: clamp(1.35rem, 5vw, 1.9rem); }
-    .subtitle { margin: 0 0 14px; color: #555; line-height: 1.4; }
+
+    main {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header { text-align: center; }
+
+    h1 {
+      margin: 0 0 5px;
+      font-size: clamp(1.35rem, 5vw, 1.9rem);
+    }
+
+    .subtitle {
+      margin: 0 0 12px;
+      color: #555;
+      line-height: 1.4;
+    }
+
     .actions {
       display: flex;
       justify-content: center;
       gap: 9px;
       margin: 10px 0 12px;
     }
+
     button.action {
       border: 1px solid #999;
       border-radius: 9px;
-      background: white;
+      background: #fff;
       color: #222;
       padding: 9px 15px;
       font: inherit;
       font-weight: 650;
       touch-action: manipulation;
     }
+
+    .play-area { width: 100%; }
+
     #grid {
       width: min(96vw, 610px);
       aspect-ratio: 1 / 1;
@@ -61,6 +83,7 @@
       background: var(--line);
       touch-action: manipulation;
     }
+
     .cell {
       display: block;
       min-width: 0;
@@ -76,46 +99,72 @@
       -webkit-appearance: none;
       touch-action: manipulation;
     }
-    .cell.ten-cell {
-      box-shadow: inset 0 0 0 2px #777;
-    }
+
+    .cell.ten-cell { box-shadow: inset 0 0 0 2px #777; }
+
     .cell:focus-visible {
       outline: 2px solid #111;
       outline-offset: -3px;
       position: relative;
       z-index: 1;
     }
+
     .status {
-      min-height: 1.5em;
+      min-height: 1.6em;
       margin: 10px 0 5px;
       text-align: center;
-      font-weight: 650;
+      font-weight: 700;
+      font-size: clamp(1rem, 3.8vw, 1.2rem);
       font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
     }
+
     .sumand {
       display: inline-block;
       padding: 0 1px;
       -webkit-text-stroke: .35px #555;
       text-shadow: 0 0 1px #555;
     }
-    .operator { color: #202124; }
-    .sum-total { color: #202124; }
+
+    .sum-digit { display: inline-block; }
+    .rainbow-text {
+      background: var(--rainbow);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: .35px #555;
+    }
+
+    .operator, .sum-total { color: #202124; }
+
     .legend {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 7px 12px;
       margin: 12px auto 16px;
-      max-width: 610px;
+      max-width: 650px;
     }
-    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: .86rem; }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .86rem;
+    }
+
     .swatch {
-      width: 15px; height: 15px; flex: 0 0 15px;
-      border: 1px solid #666; border-radius: 3px;
+      width: 15px;
+      height: 15px;
+      flex: 0 0 15px;
+      border: 1px solid #666;
+      border-radius: 3px;
     }
-    .rainbow { background: linear-gradient(90deg, #e53935, #ff9800, #ffeb3b, #43a047, #1e88e5, #3949ab, #8e24aa); }
+
+    .rainbow { background: var(--rainbow); }
+
     .notes {
-      max-width: 610px;
+      max-width: 650px;
       margin: 0 auto;
       padding: 11px 13px;
       border: 1px solid #ddd;
@@ -124,57 +173,228 @@
       font-size: .91rem;
       line-height: 1.45;
     }
+
     .notes p { margin: 4px 0; }
+
+    .version {
+      margin: 12px 0 0;
+      color: #777;
+      text-align: center;
+      font-size: .75rem;
+    }
+
+    .notice {
+      position: fixed;
+      z-index: 20;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      width: min(92vw, 430px);
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #202124;
+      color: #fff;
+      text-align: center;
+      font-size: .94rem;
+      line-height: 1.35;
+      box-shadow: 0 4px 18px #0003;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s ease, transform .22s ease;
+    }
+
+    .notice.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .celebration {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #1119;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    .celebration.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .celebration-card {
+      position: relative;
+      width: min(88vw, 390px);
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 25px 20px;
+      border: 3px solid #f7c948;
+      border-radius: 25px;
+      background: #fff;
+      box-shadow: 0 12px 45px #0005;
+      text-align: center;
+      animation: pop-in .45s cubic-bezier(.2, 1.5, .5, 1) both;
+    }
+
+    .celebration-number {
+      color: var(--red);
+      font-size: clamp(5rem, 25vw, 8rem);
+      font-weight: 950;
+      line-height: .95;
+      letter-spacing: -7px;
+      text-shadow: 3px 4px 0 #f7c948;
+    }
+
+    .celebration-image {
+      display: none;
+      max-width: 100%;
+      max-height: 230px;
+      object-fit: contain;
+    }
+
+    .celebration.has-image .celebration-image { display: block; }
+    .celebration.has-image .celebration-number { display: none; }
+
+    .celebration-title {
+      margin: 0;
+      font-size: 1.5rem;
+      color: #333;
+    }
+
+    .celebration-close {
+      margin-top: 5px;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 20px;
+      background: #202124;
+      color: white;
+      font: inherit;
+      font-weight: 650;
+    }
+
+    @keyframes pop-in {
+      from { transform: scale(.55) rotate(-7deg); opacity: 0; }
+      to { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
     @media (max-width: 380px) {
       body { padding-left: 5px; padding-right: 5px; }
       #grid { width: 98vw; }
       .legend-item { font-size: .8rem; }
     }
+
+    /* En pantallas anchas, el tablero y la información se colocan en paralelo. */
+    @media (min-width: 850px) and (orientation: landscape) {
+      main { max-width: 1120px; }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(420px, 1fr) minmax(260px, .7fr);
+        align-items: center;
+        gap: 24px;
+      }
+      #grid { width: min(66vh, 610px, 48vw); }
+      .side-panel { align-self: center; }
+      .legend { justify-content: flex-start; }
+    }
+
+    /* En móviles apaisados aprovechamos la altura disponible sin cambiar la cuadrícula. */
+    @media (max-height: 520px) and (orientation: landscape) {
+      body { padding-top: 5px; padding-bottom: 5px; }
+      header h1 { font-size: 1.15rem; }
+      .subtitle { margin-bottom: 4px; font-size: .82rem; }
+      .actions { margin: 4px 0 6px; }
+      #grid { width: min(72vh, 420px, 55vw); }
+      .legend { margin: 6px auto; }
+      .notes { padding: 7px 9px; font-size: .78rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
 <main>
-  <h1>Laboratorio Numberblocks</h1>
-  <p class="subtitle">Toca una celdilla para activarla. Tócala otra vez para borrarla.</p>
+  <header>
+    <h1>Laboratorio Numberblocks</h1>
+    <p class="subtitle">Toca una celdilla para activarla. Tócala otra vez para borrarla.</p>
+  </header>
 
   <div class="actions">
     <button class="action" id="clear" type="button">Borrar todo</button>
   </div>
 
-  <div id="grid" role="group" aria-label="Gradilla de 15 filas por 15 columnas"></div>
+  <div class="workspace">
+    <section class="play-area" aria-label="Zona de juego">
+      <div id="grid" role="group" aria-label="Gradilla de 15 filas por 15 columnas"></div>
+      <div class="status" id="status" aria-live="polite">0 celdillas · 0 grupos</div>
+    </section>
 
-  <div class="status" id="status" aria-live="polite">0 celdillas · 0 grupos</div>
+    <section class="side-panel">
+      <div class="legend" aria-label="Colores Numberblocks">
+        <span class="legend-item"><i class="swatch" style="background:#e53935"></i>1 rojo</span>
+        <span class="legend-item"><i class="swatch" style="background:#fb8c00"></i>2 naranja</span>
+        <span class="legend-item"><i class="swatch" style="background:#fdd835"></i>3 amarillo</span>
+        <span class="legend-item"><i class="swatch" style="background:#43a047"></i>4 verde</span>
+        <span class="legend-item"><i class="swatch" style="background:#1e88e5"></i>5 azul</span>
+        <span class="legend-item"><i class="swatch" style="background:#3949ab"></i>6 índigo</span>
+        <span class="legend-item"><i class="swatch rainbow"></i>7 arcoíris</span>
+        <span class="legend-item"><i class="swatch" style="background:#e000a8"></i>8 magenta</span>
+        <span class="legend-item"><i class="swatch" style="background:#888"></i>9 gris</span>
+        <span class="legend-item"><i class="swatch" style="background:#fff"></i>10 blanco</span>
+      </div>
 
-  <div class="legend" aria-label="Colores Numberblocks">
-    <span class="legend-item"><i class="swatch" style="background:#e53935"></i>1 rojo</span>
-    <span class="legend-item"><i class="swatch" style="background:#fb8c00"></i>2 naranja</span>
-    <span class="legend-item"><i class="swatch" style="background:#fdd835"></i>3 amarillo</span>
-    <span class="legend-item"><i class="swatch" style="background:#43a047"></i>4 verde</span>
-    <span class="legend-item"><i class="swatch" style="background:#1e88e5"></i>5 azul</span>
-    <span class="legend-item"><i class="swatch" style="background:#3949ab"></i>6 índigo</span>
-    <span class="legend-item"><i class="swatch rainbow"></i>7 arcoíris</span>
-    <span class="legend-item"><i class="swatch" style="background:#e000a8"></i>8 magenta</span>
-    <span class="legend-item"><i class="swatch" style="background:#888"></i>9 gris</span>
-    <span class="legend-item"><i class="swatch" style="background:#fff"></i>10 blanco</span>
+      <section class="notes">
+        <p><strong>Unión:</strong> solo conectan las celdillas que comparten un lado. Las diagonales no cuentan.</p>
+        <p><strong>Más de 10:</strong> las decenas toman el color de su héroe equivalente y las unidades el suyo.</p>
+        <p><strong>Centenas:</strong> cada centena utiliza el color de su cifra. Por ejemplo, 214 = 200 naranjas + 10 blancas + 4 verdes.</p>
+        <p><strong>El 7:</strong> sus siete celdillas muestran los colores del arcoíris, en orden.</p>
+        <p><strong>El 70:</strong> tiene diez celdillas de cada uno de los siete colores del arcoíris.</p>
+      </section>
+      <p class="version">Laboratorio Numberblocks · v2.0</p>
+    </section>
   </div>
-
-  <section class="notes">
-    <p><strong>Unión:</strong> solo conectan las celdillas que comparten un lado. Las diagonales no cuentan.</p>
-    <p><strong>Más de 10:</strong> las decenas toman el color de su héroe equivalente y las unidades el suyo. Por ejemplo, 34 = 30 amarillas + 4 verdes.</p>
-    <p><strong>El 7:</strong> sus siete celdillas muestran los colores del arcoíris, en orden.</p>
-    <p><strong>El 70:</strong> tiene diez celdillas de cada uno de los siete colores del arcoíris.</p>
-  </section>
 </main>
+
+<div class="notice" id="notice" role="status" aria-live="polite"></div>
+
+<div class="celebration" id="celebration" role="dialog" aria-modal="true" aria-labelledby="celebration-title">
+  <div class="celebration-card">
+    <div class="celebration-number" aria-hidden="true">100</div>
+    <img class="celebration-image" id="celebration-image" src="./numberblock-100.png" alt="Numberblock 100">
+    <h2 class="celebration-title" id="celebration-title">¡Has conseguido 100!</h2>
+    <button class="celebration-close" id="celebration-close" type="button">¡Genial!</button>
+  </div>
+</div>
 
 <script>
 (() => {
   "use strict";
 
+  const APP_VERSION = "2.0";
   const SIDE = 15;
+  const MAX_CELLS = SIDE * SIDE;
   const grid = document.getElementById("grid");
   const status = document.getElementById("status");
+  const notice = document.getElementById("notice");
+  const celebration = document.getElementById("celebration");
+  const celebrationImage = document.getElementById("celebration-image");
   const active = new Set();
   const buttons = [];
+  let previouslyHadHundredGroup = false;
+  let noticeTimer = null;
+  let celebrationShown = false;
 
   const colors = {
     1: "#e53935",
@@ -195,7 +415,14 @@
 
   const indexOf = (row, col) => row * SIDE + col;
 
-  // Construye las 225 celdillas de la gradilla.
+  function showNotice(message, duration = 3600) {
+    notice.textContent = message;
+    notice.classList.add("visible");
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => notice.classList.remove("visible"), duration);
+  }
+
+  // Construye las 225 celdillas de la cuadrícula.
   for (let row = 0; row < SIDE; row++) {
     for (let col = 0; col < SIDE; col++) {
       const index = indexOf(row, col);
@@ -205,7 +432,7 @@
       cell.setAttribute("aria-label", `Fila ${row + 1}, columna ${col + 1}, vacía`);
       cell.addEventListener("click", () => {
         if (active.has(index)) active.delete(index);
-        else active.add(index);
+        else if (active.size < MAX_CELLS) active.add(index);
         redraw();
       });
       grid.appendChild(cell);
@@ -244,55 +471,127 @@
         }
       }
 
-      // Orden estable para que el arcoíris tenga una distribución predecible.
       group.sort((a, b) => a - b);
       groups.push(group);
     }
     return groups;
   }
 
-  // Color de cada posición dentro del grupo.
-  function colorAt(groupSize, position) {
-    // El 10 sigue siendo blanco.
+  // Colores para un número de 1 a 99, conservando las reglas originales.
+  function colorBelow100(groupSize, position) {
+    if (groupSize === 7) return "#9b59b6";
     if (groupSize === 10) return "#ffffff";
 
-    // Héroes con cero del 20 al 90.
     if (groupSize >= 20 && groupSize <= 90 && groupSize % 10 === 0) {
-      if (groupSize === 70) {
-        return rainbow[Math.floor(position / 10)];
-      }
+      if (groupSize === 70) return rainbow[Math.floor(position / 10)];
       return colors[groupSize / 10] || "#ffffff";
     }
 
-    // El 100 es rojo.
-    if (groupSize === 100) return colors[1];
-
     const tens = Math.floor(groupSize / 10);
     const units = groupSize % 10;
-
-    // Las decenas toman el color de su héroe equivalente.
     let tensColor = "#ffffff";
 
-    if (tens >= 2 && tens <= 9) {
-      tensColor = colors[tens] || "#ffffff";
-    }
+    if (tens >= 2 && tens <= 9) tensColor = colors[tens] || "#ffffff";
 
-    // Para números entre 71 y 79, las 70 primeras celdillas
-    // mantienen el arcoíris del héroe 70.
     if (tens === 7 && position < 70) {
       return rainbow[Math.floor(position / 10)];
     }
-
     if (position < tens * 10) return tensColor;
     if (units === 0) return tensColor;
 
     const positionInUnits = position - tens * 10;
+    if (units === 7) return rainbow[positionInUnits % rainbow.length];
+    return colors[units] || "#ffffff";
+  }
 
-    if (units === 7) {
-      return rainbow[positionInUnits % rainbow.length];
+  // Colorea centenas completas y aplica después las reglas habituales al resto.
+  function colorAt(groupSize, position) {
+    if (groupSize <= 100) {
+      if (groupSize === 100) return colors[1];
+      return colorBelow100(groupSize, position);
     }
 
-    return colors[units] || "#ffffff";
+    const hundreds = Math.floor(groupSize / 100);
+    const remainder = groupSize % 100;
+    const hundredsColor = colors[hundreds] || "#ffffff";
+    if (position < hundreds * 100) return hundredsColor;
+    return colorBelow100(remainder, position - hundreds * 100);
+  }
+
+  // Devuelve el color de cada cifra para que los sumandos reflejen sus posiciones.
+  function digitColors(size) {
+    if (size === 7) return [{ color: "#9b59b6" }];
+    if (size === 70) return [{ rainbow: true }, { rainbow: true }];
+
+    if (size === 10) return [{ color: "#ffffff" }, { color: "#ffffff" }];
+
+    if (size === 100 || size === 200) {
+      const c = colors[size / 100];
+      return [{ color: c }, { color: c }, { color: c }];
+    }
+
+    if (size < 10) return [{ color: colors[size] || "#202124" }];
+
+    const digits = String(size).split("");
+    const result = [];
+
+    if (size >= 100) {
+      const hundreds = Math.floor(size / 100);
+      result.push({ color: colors[hundreds] || "#ffffff" });
+      const remainder = size % 100;
+      if (remainder === 0) {
+        result.push({ color: colors[hundreds] }, { color: colors[hundreds] });
+        return result;
+      }
+      const tens = Math.floor(remainder / 10);
+      const units = remainder % 10;
+      if (tens > 0) {
+        if (tens === 7) result.push({ rainbow: true });
+        else result.push({ color: tens === 1 ? "#ffffff" : (colors[tens] || "#ffffff") });
+      } else {
+        result.push({ color: colors[hundreds] });
+      }
+      if (units > 0) result.push({ color: units === 7 ? "#9b59b6" : (colors[units] || "#ffffff") });
+      else result.push({ color: tens > 0 ? (tens === 1 ? "#ffffff" : (colors[tens] || "#ffffff")) : colors[hundreds] });
+      return result;
+    }
+
+    const tens = Math.floor(size / 10);
+    const units = size % 10;
+    if (tens === 7) result.push({ rainbow: true });
+    else result.push({ color: tens === 1 ? "#ffffff" : (colors[tens] || "#ffffff") });
+    if (units === 0) {
+      result.push({ color: tens === 1 ? "#ffffff" : (colors[tens] || "#ffffff") });
+    } else {
+      result.push({ color: units === 7 ? "#9b59b6" : (colors[units] || "#ffffff") });
+    }
+    return result;
+  }
+
+  function renderSummand(size) {
+    const span = document.createElement("span");
+    span.className = "sumand";
+    span.setAttribute("aria-label", String(size));
+    const digitStyle = digitColors(size);
+    const digits = String(size).split("");
+
+    digits.forEach((digit, index) => {
+      const part = document.createElement("span");
+      part.className = "sum-digit";
+      part.textContent = digit;
+      const style = digitStyle[index] || digitStyle[digitStyle.length - 1] || { color: "#202124" };
+      if (style.rainbow) part.classList.add("rainbow-text");
+      else part.style.color = style.color;
+      span.appendChild(part);
+    });
+    return span;
+  }
+
+  function celebrateHundred() {
+    if (celebrationShown) return;
+    celebrationShown = true;
+    celebration.classList.add("visible");
+    document.getElementById("celebration-close").focus();
   }
 
   function redraw() {
@@ -305,20 +604,17 @@
     }
 
     const groups = findGroups();
+    const hasHundredGroup = groups.some(group => group.length === 100);
 
     for (const group of groups) {
       const size = group.length;
       group.forEach((index, position) => {
         const cellColor = colorAt(size, position);
         buttons[index].style.backgroundColor = cellColor;
-
-        if (cellColor === "#ffffff") {
-          buttons[index].classList.add("ten-cell");
-        }
+        if (cellColor === "#ffffff") buttons[index].classList.add("ten-cell");
 
         const row = Math.floor(index / SIDE);
         const col = index % SIDE;
-
         buttons[index].setAttribute(
           "aria-label",
           `Fila ${row + 1}, columna ${col + 1}, grupo de ${size} celdillas`
@@ -327,66 +623,111 @@
     }
 
     const total = active.size;
+    status.replaceChildren();
 
-    // Colores de los sumandos.
-    const sumColor = size => {
-      if (size === 10) return "#ffffff";
-
-      if (size >= 20 && size <= 90 && size % 10 === 0) {
-        if (size === 70) return "#ffffff";
-        return colors[size / 10] || "#ffffff";
-      }
-
-      if (size === 100) return colors[1];
-
-      if (size >= 11) {
-        const tens = Math.floor(size / 10);
-        return tens === 1 ? "#ffffff" : (colors[tens] || "#ffffff");
-      }
-
-      // El 7 pasa a violeta claro.
-      if (size === 7) return "#9b59b6";
-
-      return colors[size] || "#202124";
-    };
-
-    const summands = groups
-      .map(group => group.length)
-      .sort((a, b) => a - b);
-
-    if (summands.length === 0) {
-      status.textContent = "0";
+    if (groups.length === 0) {
+      status.textContent = "0 celdillas · 0 grupos";
       status.setAttribute("aria-label", "Suma total: 0");
     } else {
-      status.innerHTML =
-        summands.map(size =>
-          `<span class="sumand" style="color:${sumColor(size)}">${size}</span>`
-        ).join('<span class="operator"> + </span>') +
-        '<span class="operator"> = </span>' +
-        `<span class="sum-total">${total}</span>`;
+      const summands = groups.map(group => group.length).sort((a, b) => a - b);
+      summands.forEach((size, index) => {
+        if (index > 0) {
+          const plus = document.createElement("span");
+          plus.className = "operator";
+          plus.textContent = " + ";
+          status.appendChild(plus);
+        }
+        status.appendChild(renderSummand(size));
+      });
 
-      status.setAttribute(
-        "aria-label",
-        `${summands.join(" más ")} igual a ${total}`
-      );
+      const equals = document.createElement("span");
+      equals.className = "operator";
+      equals.textContent = " = ";
+      status.appendChild(equals);
+
+      const totalSpan = document.createElement("span");
+      totalSpan.className = "sum-total";
+      totalSpan.textContent = String(total);
+      status.appendChild(totalSpan);
+      status.setAttribute("aria-label", `${summands.join(" más ")} igual a ${total}`);
     }
+
+    if (hasHundredGroup && !previouslyHadHundredGroup) celebrateHundred();
+    if (!hasHundredGroup) celebrationShown = false;
+    previouslyHadHundredGroup = hasHundredGroup;
   }
 
   document.getElementById("clear").addEventListener("click", () => {
     active.clear();
+    celebrationShown = false;
+    celebration.classList.remove("visible");
     redraw();
   });
 
+  document.getElementById("celebration-close").addEventListener("click", () => {
+    celebration.classList.remove("visible");
+  });
+
+  celebration.addEventListener("click", event => {
+    if (event.target === celebration) celebration.classList.remove("visible");
+  });
+
+  celebrationImage.addEventListener("load", () => {
+    if (celebrationImage.naturalWidth > 0) celebration.classList.add("has-image");
+  });
+  celebrationImage.addEventListener("error", () => {
+    celebration.classList.remove("has-image");
+  });
+
   redraw();
-})();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js")
-            .catch(error => console.error("Error al activar el modo offline:", error));
+
+  // Detecta actualizaciones de la PWA y muestra la versión instalada.
+  try {
+    const previousVersion = localStorage.getItem("labnumber-version");
+    if (previousVersion && previousVersion !== APP_VERSION) {
+      showNotice(`¡Numberblocks se ha actualizado a la versión ${APP_VERSION}!`, 5000);
+    }
+    localStorage.setItem("labnumber-version", APP_VERSION);
+  } catch (error) {
+    // La aplicación sigue funcionando aunque el almacenamiento local esté bloqueado.
+  }
+
+  if ("serviceWorker" in navigator) {
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    let updateMessageShown = false;
+    let completionMessageShown = false;
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController && !completionMessageShown) {
+        completionMessageShown = true;
+        showNotice(`¡Numberblocks actualizado a v${APP_VERSION}!`, 5000);
+      }
+      hadController = true;
     });
-}
+
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then(registration => {
+          registration.update().catch(() => {});
+
+          registration.addEventListener("updatefound", () => {
+            const installingWorker = registration.installing;
+            if (!installingWorker) return;
+
+            installingWorker.addEventListener("statechange", () => {
+              if (installingWorker.state === "installed" &&
+                  navigator.serviceWorker.controller &&
+                  !updateMessageShown) {
+                updateMessageShown = true;
+                showNotice("Nueva versión detectada. Estamos actualizando Numberblocks…", 5000);
+              }
+            });
+          });
+        })
+        .catch(error => console.error("Error al activar el modo offline:", error));
+    });
+  }
+})();
 </script>
 </body>
 </html>
