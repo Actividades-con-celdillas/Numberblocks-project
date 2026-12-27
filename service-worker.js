@@ -9,7 +9,7 @@ const FILES_TO_CACHE = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-180.png",
-  "./IMG_0944.png
+  "./IMG_0944.png"
 ];
 
 self.addEventListener("install", event => {
