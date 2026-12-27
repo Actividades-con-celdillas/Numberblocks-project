@@ -1,5 +1,5 @@
 // Cambia este nombre y versión para cada aplicación nueva.
-const CACHE_NAME = "labnumber-v1";
+const CACHE_NAME = "labnumber-v2";
 
 // Añade aquí los archivos locales que la aplicación necesite sin conexión.
 const FILES_TO_CACHE = [
@@ -8,7 +8,8 @@ const FILES_TO_CACHE = [
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
-  "./icon-180.png"
+  "./icon-180.png",
+  "./IMG_0944.png"
 ];
 
 self.addEventListener("install", event => {
