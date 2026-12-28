@@ -491,7 +491,7 @@
 
   // Colores para un número de 1 a 99, conservando las reglas originales.
   function colorBelow100(groupSize, position) {
-    if (groupSize === 7) return "#9b59b6";
+    if (groupSize === 7) return rainbow[position];
     if (groupSize === 10) return "#ffffff";
 
     if (groupSize >= 20 && groupSize <= 90 && groupSize % 10 === 0) {
